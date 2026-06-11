@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: casa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-casa}
+      POSTGRES_DB: casa
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U casa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Rome}
+      DATABASE_URL: postgresql://casa:${POSTGRES_PASSWORD:-casa}@db:5432/casa
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_CLAIMS_EMAIL: ${VAPID_CLAIMS_EMAIL:-mailto:admin@example.com}
+    volumes:
+      - media:/code/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      SSL_HOST: ${SSL_HOST:-192.168.1.168}
+    ports:
+      - "${APP_PORT:-80}:80"
+      - "${APP_PORT_SSL:-443}:443"
+    volumes:
+      - certs:/etc/nginx/ssl
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  media:
+  certs:

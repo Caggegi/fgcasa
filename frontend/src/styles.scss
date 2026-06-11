@@ -1,0 +1,107 @@
+@use '@angular/material' as mat;
+
+// ---- Tema Material You (M3) — verde ----
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      primary: mat.$green-palette,
+      tertiary: mat.$yellow-palette,
+      theme-type: light,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+:root {
+  --app-bg: color-mix(in srgb, var(--mat-sys-primary-container) 22%, #fbfdf8);
+  --app-radius: 20px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--app-bg);
+  color: var(--mat-sys-on-surface);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+// Material Symbols
+.material-symbols-rounded, mat-icon {
+  font-family: 'Material Symbols Rounded' !important;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+// ---- Utility ----
+.page {
+  padding: 16px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+.spacer { flex: 1 1 auto; }
+
+mat-card {
+  border-radius: var(--app-radius) !important;
+}
+
+// ---- Scala icone uniforme ----
+// 16px: inline piccole (chip, badge) · 24px: standard (nav, azioni) · 32px: grandi
+mat-icon.icon-sm {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+// Riquadri colorati delle card e stati vuoti: icona grande
+.icon-wrap mat-icon,
+.empty > mat-icon {
+  font-size: 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+}
+
+// ---- Animazioni globali ----
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pop-in { animation: pop-in .35s cubic-bezier(.2, .8, .3, 1.1) both; }
+.fade-in { animation: fade-in .3s ease both; }
+
+// Stagger automatico per liste (fino a 12 elementi)
+@for $i from 1 through 12 {
+  .stagger > *:nth-child(#{$i}) {
+    animation: pop-in .4s cubic-bezier(.2, .8, .3, 1.1) both;
+    animation-delay: #{($i - 1) * 50}ms;
+  }
+}
+
+// Pulsazione delicata per badge/chip "oggi"
+@keyframes pulse-soft {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mat-sys-primary) 35%, transparent); }
+  50% { box-shadow: 0 0 0 8px transparent; }
+}
+
+.pulse { animation: pulse-soft 2s ease-in-out infinite; border-radius: 50%; }
+
+// Scrollbar discreta su desktop
+@media (pointer: fine) {
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--mat-sys-primary) 30%, transparent);
+    border-radius: 4px;
+  }
+}

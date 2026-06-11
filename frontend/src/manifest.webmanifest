@@ -1,0 +1,11 @@
+{
+  "name": "Figghiozzi Casa",
+  "short_name": "Casa",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6fbf3",
+  "theme_color": "#2e7d32",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
